@@ -1,0 +1,26 @@
+{
+  "name": "project-planner-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Laravel project planning with GitLab and Todoist integration",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "project-planner-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.6.0",
+    "glob": "^10.3.10"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

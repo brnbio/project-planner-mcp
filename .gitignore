@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+.env
+project_context.json
+tickets_draft.json
+tickets_final.json
