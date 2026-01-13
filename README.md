@@ -8,57 +8,26 @@ inspect → plan → export → GitLab/Todoist
 
 ## Installation
 
-### 1. Repository klonen
+### Via Claude Code (empfohlen)
 
 ```bash
-git clone git@gitlab.com:dein-namespace/project-planner-mcp.git
-cd project-planner-mcp
+claude mcp add project-planner -- npx @brnbio/project-planner-mcp
 ```
 
-### 2. Dependencies installieren & bauen
-
-```bash
-npm install
-npm run build
-```
-
-### 3. Claude Code konfigurieren
-
-Füge zu `~/.claude.json` hinzu:
-
-```json
-{
-  "mcpServers": {
-    "project-planner": {
-      "command": "node",
-      "args": ["/absoluter/pfad/zu/project-planner-mcp/dist/index.js"]
-    }
-  }
-}
-```
-
-Oder mit npx (nach npm link):
-
-```bash
-npm link
-```
+### Manuell in `~/.claude.json`
 
 ```json
 {
   "mcpServers": {
     "project-planner": {
       "command": "npx",
-      "args": ["project-planner-mcp"]
+      "args": ["@brnbio/project-planner-mcp"]
     }
   }
 }
 ```
 
-### 4. Claude Code neustarten
-
-```bash
-claude --mcp-debug  # Zum Testen ob MCP geladen wird
-```
+Dann Claude Code neustarten.
 
 ---
 
@@ -122,12 +91,6 @@ Review der Ticket-Liste, dann Bestätigung.
     "description": "Erstelle TimeEntry Model mit user_id, started_at, ended_at, description.\n\n## Checkliste\n- [ ] Migration erstellen\n- [ ] Model mit Fillables\n- [ ] Factory erstellen\n- [ ] Relation zu User",
     "estimate": "4h",
     "labels": ["Backend", "Database"]
-  },
-  {
-    "title": "TimeEntryController CRUD",
-    "description": "...",
-    "estimate": "4h",
-    "labels": ["Backend"]
   }
 ]
 ```
@@ -190,16 +153,13 @@ Optimiert für:
 - PestPHP
 - Tailwind CSS
 
-Die Checklisten enthalten Stack-spezifische Schritte (Migrations, Inertia Props, Pest Tests, etc.)
-
 ---
 
-## Entwicklung
+## Publishing (für Maintainer)
 
 ```bash
-npm run watch    # TypeScript watch mode
-npm run build    # Production build
-npm start        # Server starten (für Debugging)
+npm login
+npm publish --access public
 ```
 
 ---

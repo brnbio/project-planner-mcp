@@ -1,16 +1,33 @@
 {
-  "name": "project-planner-mcp",
+  "name": "@brnbio/project-planner-mcp",
   "version": "1.0.0",
-  "description": "MCP server for Laravel project planning with GitLab and Todoist integration",
+  "description": "MCP server for Laravel project planning - inspect, plan, export tickets",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
     "project-planner-mcp": "dist/index.js"
   },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "start": "node dist/index.js"
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "claude",
+    "laravel",
+    "project-planning",
+    "tickets"
+  ],
+  "author": "brnbio",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/brnbio/project-planner-mcp.git"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^0.6.0",
