@@ -5,7 +5,10 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
+  ListPromptsRequestSchema,
+  GetPromptRequestSchema,
   Tool,
+  Prompt,
 } from "@modelcontextprotocol/sdk/types.js";
 import * as fs from "fs";
 import * as path from "path";
@@ -400,6 +403,56 @@ Output: tickets_final.json im Projektverzeichnis`,
 ];
 
 // ============================================================================
+// Prompt Definitions
+// ============================================================================
+
+const prompts: Prompt[] = [
+  {
+    name: "project:inspect",
+    description: "Projekt analysieren und IST/SOLL-Zustand erfassen",
+    arguments: [
+      {
+        name: "projectPath",
+        description: "Pfad zum Projekt (default: aktuelles Verzeichnis)",
+        required: false,
+      },
+      {
+        name: "currentState",
+        description: "Beschreibung des aktuellen Stands",
+        required: true,
+      },
+      {
+        name: "targetState",
+        description: "Was soll erreicht werden?",
+        required: true,
+      },
+    ],
+  },
+  {
+    name: "project:plan",
+    description: "Tickets basierend auf dem Projekt-Context generieren",
+    arguments: [
+      {
+        name: "clarifications",
+        description: "Antworten auf Rückfragen (z.B. Datenmodell, Relations, UI-Komponenten)",
+        required: false,
+      },
+    ],
+  },
+  {
+    name: "project:export",
+    description: "Finale Tickets als JSON exportieren",
+    arguments: [
+      {
+        name: "confirm",
+        description: "Auf 'true' setzen um Export zu bestätigen",
+        required: false,
+      },
+    ],
+  },
+];
+
+// ============================================================================
 // Tool Handlers
 // ============================================================================
 
@@ -569,6 +622,7 @@ const server = new Server(
   {
     capabilities: {
       tools: {},
+      prompts: {},
     },
   }
 );
@@ -606,6 +660,72 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       isError: true,
     };
   }
+});
+
+server.setRequestHandler(ListPromptsRequestSchema, async () => ({
+  prompts,
+}));
+
+server.setRequestHandler(GetPromptRequestSchema, async (request) => {
+  const { name, arguments: promptArgs } = request.params;
+  const prompt = prompts.find((p) => p.name === name);
+
+  if (!prompt) {
+    throw new Error(`Unknown prompt: ${name}`);
+  }
+
+  let messageContent: string;
+
+  switch (name) {
+    case "project:inspect": {
+      const projectPath = promptArgs?.projectPath || ".";
+      const currentState = promptArgs?.currentState || "[Bitte beschreiben]";
+      const targetState = promptArgs?.targetState || "[Bitte beschreiben]";
+      messageContent = `Bitte analysiere das Laravel-Projekt und erfasse den Zustand.
+
+**Projektpfad:** ${projectPath}
+**Aktueller Stand:** ${currentState}
+**Zielzustand:** ${targetState}
+
+Nutze das \`inspect\` Tool mit diesen Parametern:
+- projectPath: "${projectPath}"
+- currentState: "${currentState}"
+- targetState: "${targetState}"`;
+      break;
+    }
+
+    case "project:plan": {
+      const clarifications = promptArgs?.clarifications || "";
+      messageContent = `Bitte erstelle Tickets basierend auf dem vorhandenen Projekt-Context.
+
+${clarifications ? `**Zusätzliche Informationen:**\n${clarifications}\n\n` : ""}Nutze das \`plan\` Tool${clarifications ? ` mit clarifications` : ""} um die Tickets zu generieren.`;
+      break;
+    }
+
+    case "project:export": {
+      const confirm = promptArgs?.confirm === "true";
+      messageContent = `Bitte exportiere die finalen Tickets.
+
+${confirm ? "**Bestätigung:** Export wurde bestätigt.\n\n" : ""}Nutze das \`export\` Tool${confirm ? " mit confirm: true" : ""} um die Tickets zu exportieren.`;
+      break;
+    }
+
+    default:
+      throw new Error(`Unknown prompt: ${name}`);
+  }
+
+  return {
+    description: prompt.description,
+    messages: [
+      {
+        role: "user",
+        content: {
+          type: "text",
+          text: messageContent,
+        },
+      },
+    ],
+  };
 });
 
 // ============================================================================
